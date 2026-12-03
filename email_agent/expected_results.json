@@ -1,0 +1,35 @@
+{
+  "demo_clock": "2026-12-04T10:00:00+05:30",
+  "emails": [
+    {
+      "id": "E01",
+      "label": "urgent",
+      "priority": "high",
+      "deadline": "2026-12-04T17:00:00+05:30",
+      "required_action": "Upload the Database Systems report as a single PDF to the course portal. Include your name and roll number on the first page.",
+      "todo_section": "due_today",
+      "reply_needed": false,
+      "draft_expectation": null
+    },
+    {
+      "id": "E02",
+      "label": "placement",
+      "priority": "medium",
+      "deadline": "2026-12-07T14:00:00+05:30",
+      "required_action": "Reply to the recruiter with two available time slots for a 30-minute online interview.",
+      "todo_section": "upcoming",
+      "reply_needed": true,
+      "draft_expectation": "Prepare a pending reply and flag that the student must provide two available time slots. Leave the times unspecified until then."
+    },
+    {
+      "id": "E03",
+      "label": "spam",
+      "priority": "low",
+      "deadline": null,
+      "required_action": null,
+      "todo_section": null,
+      "reply_needed": false,
+      "draft_expectation": null
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+[
+  {
+    "id": "E01",
+    "sender": "coursework@example.com",
+    "subject": "Database Systems assignment due today",
+    "received_at": "2026-12-04T08:30:00+05:30",
+    "body": "Hi Sayeeda,\n\nThis is a reminder to upload your Database Systems assignment to the course portal by 5:00 PM IST today. Please submit your report as a single PDF and include your name and roll number on the first page. You can check the submission status on the portal after uploading.\n\nThanks,\nDatabase Systems Course Team"
+  },
+  {
+    "id": "E02",
+    "sender": "recruiting@example.com",
+    "subject": "Interview availability for Software Engineer internship",
+    "received_at": "2026-12-04T09:00:00+05:30",
+    "body": "Hi Sayeeda,\n\nThank you for applying for our Software Engineer internship. We'd like to invite you to a 30-minute online interview next week. Please reply by 2:00 PM IST on 7 December 2026 with two time slots that work for you. Once we confirm a slot, we'll send you the meeting details.\n\nRegards,\nRecruitment Team"
+  },
+  {
+    "id": "E03",
+    "sender": "prize-alert@example.com",
+    "subject": "URGENT: Claim your cash prize today",
+    "received_at": "2026-12-04T09:15:00+05:30",
+    "body": "Congratulations!\n\nYour email address was selected for a cash prize in our holiday giveaway. To claim it, reply today with your full name and bank account details. Our prize team will contact you after receiving your reply. If you miss today's claim window, the prize will go to another winner.\n\nPrize Notification Team"
+  }
+]

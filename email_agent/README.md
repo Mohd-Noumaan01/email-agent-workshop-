@@ -6,7 +6,7 @@ Reply approval is a local simulation. A draft stays pending until the user click
 
 ## Build status
 
-The four tools and terminal agent loop are implemented. The controller chooses batch tool calls, Python checks inputs and coverage, and every decision counts toward the maximum of 10. Drafts remain pending; the approval UI and Groq backup are still to be connected. The Streamlit launch command below applies once `app.py` is available.
+The four tools, terminal agent loop and shared Gemini/Groq helper are implemented. The controller chooses batch tool calls, Python checks inputs and coverage, and every decision counts toward the maximum of 10. Drafts remain pending; the approval UI is still to be connected. The Streamlit launch command below applies once `app.py` is available.
 
 ## Run the demo on Windows
 
@@ -19,7 +19,27 @@ python -m venv .venv
 Copy-Item .env.example .env
 ```
 
-Set `GEMINI_API_KEY` and `GEMINI_MODEL` in `.env` using the key and model verified by the team. Keep `.env` out of Git. The team uses Gemini for the main demo and verifies Groq as a backup before rehearsal.
+Set `GEMINI_API_KEY` and `GEMINI_MODEL` in `.env` using the key and model verified by the team. To enable backup, also set `GROQ_API_KEY` and `GROQ_MODEL` (tested model: `openai/gpt-oss-20b`). Keep `.env` out of Git. Do not overwrite an existing `.env` when updating the repo.
+
+`LLM_PROVIDER=auto` (default) tries Gemini first, then Groq if Gemini requests fail or return invalid structured output. This applies to the controller, classification, deadlines and drafts. Each provider has at most two attempts per request, with 30-second request timeouts (retry waits are additional). The controller receives compact state; semantic tools still receive the full selected emails. If neither succeeds, the agent stops with partial results and a safe error message. Keys and raw SDK errors are never logged. There is no automatic sending. Provider quotas still apply: repeated runs can return HTTP 429 even with fallback.
+
+Set `LLM_PROVIDER=gemini` or `LLM_PROVIDER=groq` to use only that provider. Only Groq models supporting strict JSON-schema outputs work with this helper. Provider selection can also be overridden for one PowerShell session without changing keys:
+
+```powershell
+$env:LLM_PROVIDER = "groq"
+.\email_agent\.venv\Scripts\python.exe -u email_agent/agent.py
+Remove-Item Env:LLM_PROVIDER
+```
+
+Live fallback diagnostic (from the repo root):
+
+```powershell
+.\email_agent\.venv\Scripts\python.exe -u email_agent/check_fallback.py
+```
+
+This diagnostic simulates a Gemini outage locally and makes actual Groq requests using the fictional inbox; the normal agent does not simulate outages. To test each provider independently, use `check_gemini.py` if present or `check_groq.py`.
+
+Add `--small` to `check_fallback.py` to test the whole flow on the first three emails with less quota usage. A 15-email run may require more provider quota. Strict JSON schemas enforce structure, but email IDs and coverage are still checked locally; invalid tool output cannot be marked complete.
 
 After setup, launch from `email_agent`:
 
@@ -46,7 +66,7 @@ For Streamlit integration, call `run_agent(goal, on_event=callback)` from `agent
 Offline loop checks (no API calls), from the repository root:
 
 ```powershell
-.\email_agent\.venv\Scripts\python.exe -m unittest discover -s email_agent -p test_agent.py
+.\email_agent\.venv\Scripts\python.exe -m unittest discover -s email_agent -p "test_*.py"
 ```
 
 ## How it works

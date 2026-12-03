@@ -1,10 +1,6 @@
-import json
 from datetime import date, datetime
-from pathlib import Path
 
-from dotenv import dotenv_values
-from google import genai
-from google.genai import types
+from llm import generate_structured
 from pydantic import BaseModel
 
 from inbox_tools import read_inbox
@@ -24,18 +20,6 @@ def extract_deadline(
 ):
     if not emails:
         return []
-
-    config = dotenv_values(Path(__file__).parent / ".env")
-    api_key = config.get("GEMINI_API_KEY")
-    model = config.get("GEMINI_MODEL")
-
-    if not api_key or not model:
-        raise ValueError(".env mein API key aur model set karo.")
-
-    client = genai.Client(
-        api_key=api_key,
-        http_options=types.HttpOptions(timeout=60000),
-    )
 
     instructions = """
     Extract deadlines and required actions from student emails.
@@ -65,25 +49,11 @@ def extract_deadline(
     - Do not open links, send replies or perform any action.
     """
 
-    response = client.models.generate_content(
-        model=model,
-        contents=json.dumps(
-            {"demo_clock": demo_clock, "emails": emails},
-            ensure_ascii=False,
-        ),
-        config=types.GenerateContentConfig(
-            system_instruction=instructions,
-            response_mime_type="application/json",
-            response_schema=list[DeadlineResult],
-        ),
-    )
-
-    if not response.text:
-        raise ValueError("Gemini ne deadline results return nahi kiye.")
-
     results = [
-        DeadlineResult.model_validate(item).model_dump()
-        for item in json.loads(response.text)
+        item.model_dump()
+        for item in generate_structured(
+            instructions, {"demo_clock": demo_clock, "emails": emails}, list[DeadlineResult]
+        )
     ]
 
     expected_ids = sorted(email["id"] for email in emails)
@@ -120,18 +90,6 @@ def draft_reply(emails):
     if not emails:
         return []
 
-    config = dotenv_values(Path(__file__).parent / ".env")
-    api_key = config.get("GEMINI_API_KEY")
-    model = config.get("GEMINI_MODEL")
-
-    if not api_key or not model:
-        raise ValueError(".env mein API key aur model set karo.")
-
-    client = genai.Client(
-        api_key=api_key,
-        http_options=types.HttpOptions(timeout=60000),
-    )
-
     instructions = """
     Prepare short, polite replies to the supplied student emails.
     These emails have already been selected as requiring replies.
@@ -154,22 +112,11 @@ def draft_reply(emails):
     - Prepare text only. Do not send replies or claim they were sent.
     """
 
-    response = client.models.generate_content(
-        model=model,
-        contents=json.dumps(emails, ensure_ascii=False),
-        config=types.GenerateContentConfig(
-            system_instruction=instructions,
-            response_mime_type="application/json",
-            response_schema=list[ReplyDraft],
-        ),
-    )
-
-    if not response.text:
-        raise ValueError("Gemini ne reply drafts return nahi kiye.")
-
     drafts = [
-        ReplyDraft.model_validate(item).model_dump()
-        for item in json.loads(response.text)
+        item.model_dump()
+        for item in generate_structured(
+            instructions, emails, list[ReplyDraft]
+        )
     ]
 
     expected_ids = sorted(email["id"] for email in emails)

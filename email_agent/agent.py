@@ -1,11 +1,8 @@
-import json
 from datetime import date, datetime
-from pathlib import Path
 from typing import Literal
 
-from dotenv import dotenv_values
-from google import genai
-from google.genai import errors, types
+from google.genai import errors
+from llm import LLMError, generate_structured
 from pydantic import BaseModel
 
 from inbox_tools import read_inbox
@@ -27,31 +24,28 @@ class AgentDecision(BaseModel):
     reason: str
 
 
+def controller_context(memory):
+    """The controller selects tools; only the selected tools need full bodies."""
+    return {
+        "demo_clock": memory.get("demo_clock", DEMO_CLOCK),
+        "inbox_loaded": memory["inbox_loaded"],
+        "step": memory.get("steps", 0),
+        "emails": [
+            {"id": email["id"], "subject": email.get("subject", "")}
+            for email in memory["emails"]
+        ],
+        "labels": {
+            email_id: {key: item[key] for key in ("label", "priority", "reply_needed") if key in item}
+            for email_id, item in memory["labels"].items()
+        },
+        "deadline_checked_ids": list(memory["deadlines"]),
+        "drafted_ids": list(memory["drafts"]),
+        "pending": pending_work(memory),
+        "recent_events": memory.get("events", [])[-2:],
+    }
+
+
 def choose_next_action(goal, memory):
-    config = dotenv_values(Path(__file__).parent / ".env")
-
-    api_key = config.get("GEMINI_API_KEY")
-    model = config.get("GEMINI_MODEL")
-
-    if not api_key or not model:
-        raise ValueError(
-            ".env mein GEMINI_API_KEY aur GEMINI_MODEL set karo."
-        )
-
-    client = genai.Client(
-        api_key=api_key,
-        http_options=types.HttpOptions(
-            timeout=60000,
-            retry_options=types.HttpRetryOptions(
-                attempts=2,
-                initial_delay=15,
-                max_delay=15,
-                jitter=0,
-                http_status_codes=[503],
-            ),
-        ),
-    )
-
     instructions = """
     You control a student email assistant.
     Choose exactly one next tool or finish.
@@ -70,6 +64,7 @@ def choose_next_action(goal, memory):
     - Draft only for non-spam emails marked reply_needed=true.
     - You may select multiple email IDs in one decision.
     - Prefer processing all eligible IDs in a single batch to fit the budget.
+    - If a batch fails validation, try a smaller eligible batch.
     - memory.pending lists the currently eligible IDs for each tool.
       Never repeat already completed work. Inspect events for errors.
     - Use only email IDs present in memory.
@@ -81,26 +76,9 @@ def choose_next_action(goal, memory):
     - Give a short explanation of your chosen action.
     """
 
-    try:
-        response = client.models.generate_content(
-            model=model,
-            contents=json.dumps(
-                {"goal": goal, "memory": memory},
-                ensure_ascii=False,
-            ),
-            config=types.GenerateContentConfig(
-                system_instruction=instructions,
-                response_mime_type="application/json",
-                response_schema=AgentDecision,
-            ),
-        )
-    finally:
-        client.close()
-
-    if not response.text:
-        raise ValueError("Gemini ne decision return nahi kiya.")
-
-    return AgentDecision.model_validate_json(response.text)
+    return generate_structured(
+        instructions, {"goal": goal, "memory": controller_context(memory)}, AgentDecision
+    )
 
 
 def pending_work(memory):
@@ -244,6 +222,10 @@ def run_agent(goal, max_steps=10, on_event=None):
             decision = choose_next_action(goal, memory)
             event.update(decision.model_dump())
             event["observation"] = execute_action(decision, memory)
+        except LLMError as error:
+            event["observation"] = str(error)
+            memory["stop_reason"] = event["observation"]
+            stop = True
         except errors.APIError as error:
             event["observation"] = f"API error {error.code}; stopping this run."
             memory["stop_reason"] = event["observation"]

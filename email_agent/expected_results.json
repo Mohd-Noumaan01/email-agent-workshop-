@@ -30,6 +30,126 @@
       "todo_section": null,
       "reply_needed": false,
       "draft_expectation": null
+    },
+    {
+      "id": "E04",
+      "label": "urgent",
+      "priority": "high",
+      "deadline": "2026-12-04T15:30:00+05:30",
+      "required_action": "Pay the electronics lab fee through the student portal and save the receipt.",
+      "todo_section": "due_today",
+      "reply_needed": false,
+      "draft_expectation": null
+    },
+    {
+      "id": "E05",
+      "label": "urgent",
+      "priority": "high",
+      "deadline": "2026-12-05T09:00:00+05:30",
+      "required_action": "Upload a clear PDF of the enrollment letter to the scholarship portal.",
+      "todo_section": "upcoming",
+      "reply_needed": false,
+      "draft_expectation": null
+    },
+    {
+      "id": "E06",
+      "label": "urgent",
+      "priority": "high",
+      "deadline": "2026-12-03T18:00:00+05:30",
+      "required_action": "Submit the overdue exam registration confirmation through the exam portal immediately.",
+      "todo_section": "overdue",
+      "reply_needed": false,
+      "draft_expectation": null
+    },
+    {
+      "id": "E07",
+      "label": "placement",
+      "priority": "medium",
+      "deadline": "2026-12-08T11:00:00+05:30",
+      "required_action": "Reply to confirm receipt of the campus hiring assessment invitation.",
+      "todo_section": "upcoming",
+      "reply_needed": true,
+      "draft_expectation": "Prepare a pending reply acknowledging receipt of the invitation. Avoid adding an attendance commitment or an assessment date."
+    },
+    {
+      "id": "E08",
+      "label": "placement",
+      "priority": "medium",
+      "deadline": null,
+      "required_action": "Replace the portfolio link in the application profile and check it in the profile preview.",
+      "todo_section": "needs_clarification",
+      "reply_needed": false,
+      "draft_expectation": null
+    },
+    {
+      "id": "E09",
+      "label": "placement",
+      "priority": "low",
+      "deadline": null,
+      "required_action": null,
+      "todo_section": null,
+      "reply_needed": false,
+      "draft_expectation": null
+    },
+    {
+      "id": "E10",
+      "label": "college",
+      "priority": "low",
+      "deadline": null,
+      "required_action": null,
+      "todo_section": null,
+      "reply_needed": false,
+      "draft_expectation": null
+    },
+    {
+      "id": "E11",
+      "label": "college",
+      "priority": "medium",
+      "deadline": "2026-12-09T12:00:00+05:30",
+      "required_action": "Upload the Chemistry lab report with the observation table to the course portal.",
+      "todo_section": "upcoming",
+      "reply_needed": false,
+      "draft_expectation": null
+    },
+    {
+      "id": "E12",
+      "label": "college",
+      "priority": "medium",
+      "deadline": "2026-12-10T17:00:00+05:30",
+      "required_action": "Return Introduction to Algorithms to the main library desk.",
+      "todo_section": "upcoming",
+      "reply_needed": false,
+      "draft_expectation": null
+    },
+    {
+      "id": "E13",
+      "label": "college",
+      "priority": "low",
+      "deadline": null,
+      "required_action": null,
+      "todo_section": null,
+      "reply_needed": false,
+      "draft_expectation": null
+    },
+    {
+      "id": "E14",
+      "label": "spam",
+      "priority": "low",
+      "deadline": null,
+      "required_action": null,
+      "todo_section": null,
+      "reply_needed": false,
+      "draft_expectation": null
+    },
+    {
+      "id": "E15",
+      "label": "spam",
+      "priority": "low",
+      "deadline": null,
+      "required_action": null,
+      "todo_section": null,
+      "reply_needed": false,
+      "draft_expectation": null
     }
   ]
 }

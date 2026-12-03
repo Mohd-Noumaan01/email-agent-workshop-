@@ -6,7 +6,7 @@ Reply approval is a local simulation. A draft stays pending until the user click
 
 ## Build status
 
-This README documents the agreed build plan. The setup and launch commands apply once `requirements.txt`, `.env.example`, `inbox.json`, and `app.py` are in place.
+The four tools and terminal agent loop are implemented. The controller chooses batch tool calls, Python checks inputs and coverage, and every decision counts toward the maximum of 10. Drafts remain pending; the approval UI and Groq backup are still to be connected. The Streamlit launch command below applies once `app.py` is available.
 
 ## Run the demo on Windows
 
@@ -27,7 +27,27 @@ After setup, launch from `email_agent`:
 .venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-The build plan also calls for a terminal fallback. Record its launch command here after the team has tested a full terminal run.
+Run the terminal agent from `email_agent` after setup:
+
+```powershell
+.venv\Scripts\python.exe -u agent.py
+```
+
+From the repository root, use:
+
+```powershell
+.\email_agent\.venv\Scripts\python.exe -u email_agent/agent.py
+```
+
+It prints the actual decision/action/observation log, task groups, and pending drafts. API/network failures return partial results and unfinished work instead of claiming completion. A completed analysis does not mean any reply was sent.
+
+For Streamlit integration, call `run_agent(goal, on_event=callback)` from `agent.py`. It returns a dict with `emails`, `labels`, `deadlines`, `drafts`, `tasks`, `events`, `pending`, `status`, and `steps`. Store the returned state in Streamlit session state. Approval must be handled separately for the exact draft version; the agent has no send or approval tool.
+
+Offline loop checks (no API calls), from the repository root:
+
+```powershell
+.\email_agent\.venv\Scripts\python.exe -m unittest discover -s email_agent -p test_agent.py
+```
 
 ## How it works
 
